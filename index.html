@@ -59,16 +59,16 @@
 
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
 
-  /* 信封頁：滿月海灘底圖 + 白色半透明毛玻璃色塊往下移 */
+  /* 信封頁：滿月海灘底圖 + 白色半透明毛玻璃色塊置中微偏上 */
   .env-beach-bg{
     background:#0c2b38 url('env-bg.jpg') center/cover no-repeat;
     color:#1e293b;
     flex:1;
     display:flex;
     flex-direction:column;
-    justify-content:flex-end;
+    justify-content:center;
     align-items:center;
-    padding:20px 20px 38px
+    padding:8px 20px 44px
   }
   .env-glass{
     width:100%;
@@ -86,7 +86,7 @@
   video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
   .letter-bg{
     background:#8ecae6 url('letter-bg.jpg') center/cover no-repeat;
-    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:42px 18px 14px;gap:8px
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:42px 18px 12px;gap:8px
   }
   .paper{
     background:rgba(255,255,255,.78);
@@ -107,19 +107,23 @@
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
 
-  /* 信件最底部低調 Oh Bugz 署名 */
+  /* 信件最底部清楚又克制的 Oh Bugz 署名膠囊 */
   .ip-credit{
     margin-top:auto;
-    text-align:center;
-    font-size:.68rem;
-    letter-spacing:.3px;
-    color:rgba(255,255,255,.9);
-    text-shadow:0 1px 3px rgba(0,0,0,.48)
+    align-self:center;
+    padding:4px 12px;
+    border-radius:999px;
+    background:rgba(12,43,56,.74);
+    border:1px solid rgba(255,209,102,.65);
+    font-size:.76rem;
+    font-weight:600;
+    letter-spacing:.35px;
+    color:#fff8e7;
+    box-shadow:0 4px 10px rgba(0,0,0,.22)
   }
-  .ip-credit a{
-    color:inherit;
-    text-decoration:underline;
-    text-underline-offset:2px
+  .ip-credit span{
+    color:#ffd166;
+    font-weight:700
   }
 </style>
 </head>
@@ -188,7 +192,7 @@
 
     <button type="button" class="btn btn-g" onclick="toEdit()">Edit / Change Font</button>
 
-    <div id="ip-credit" class="ip-credit">Music &amp; Card by Oh Bugz</div>
+    <div id="ip-credit" class="ip-credit">Music &amp; Card by <span>Oh Bugz</span></div>
   </div>
 </div>
 
