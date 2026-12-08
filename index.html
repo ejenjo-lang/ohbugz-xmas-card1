@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musical Christmas eCard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Quicksand:wght@400;600;700&display=swap">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#091d26;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:'Quicksand',sans-serif;padding:10px}
+  .frame{width:100%;max-width:390px;aspect-ratio:9 / 16;max-height:92vh;background:#fffdf7;color:#222;border-radius:22px;border:3px solid #ffd166;overflow:hidden;display:flex;flex-direction:column;justify-content:center;position:relative;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+  .hide{display:none!important}
+  .pad{padding:22px 18px;text-align:center;overflow-y:auto}
+  h1{font-family:'Playfair Display',serif;color:#b52424;font-size:1.38rem;margin-bottom:4px}
+  .sub{font-size:.78rem;color:#5c6b73;margin-bottom:12px}
+  .fg{text-align:left;margin-bottom:9px}
+  label{display:block;font-size:.72rem;font-weight:700;color:#0f4c5c;margin-bottom:3px}
+  input,textarea,select{width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.88rem;background:#fff}
+  textarea{min-height:72px}
+  .btn{width:100%;padding:10px;background:#d62828;color:#fff;border:none;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:6px;transition:transform .12s,opacity .2s}
+  .btn:active{transform:scale(.98);opacity:.88}
+  .btn-g{background:#0f766e}
+  .btn-sub{background:#334155}
+  .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
+  video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
+  .letter-bg{
+    background:#8ecae6 url('把這裡換成你的_BASE64_字串') center/cover no-repeat;
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:42px 18px 18px;gap:8px
+  }
+  .paper{
+    background:rgba(255,255,255,.84);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border:1.5px solid rgba(255,255,255,.95);
+    border-radius:18px;
+    padding:16px;
+    text-align:left;
+    box-shadow:0 10px 24px rgba(10,45,65,.18)
+  }
+  .f-script{font-family:'Dancing Script',cursive;font-size:1.28rem;line-height:1.42}
+  .f-serif{font-family:'Playfair Display',serif;font-size:.94rem;line-height:1.6}
+  .f-modern{font-family:'Quicksand',sans-serif;font-size:.9rem;line-height:1.55}
+  .l-to{color:#b52424;font-weight:700;font-size:1.18em;margin-bottom:6px}
+  .l-msg{white-space:pre-wrap;margin-bottom:10px;color:#1e293b}
+  .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1.05em}
+  .vox-row{display:flex;gap:8px;margin-top:2px}
+  .vox-row .btn{margin-top:0}
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div id="v-edit" class="pad">
+    <h1>Musical Christmas eCard</h1>
+    <p class="sub">9:16 Vertical Card · Intro Video + Soft Instrumental + Optional Voice</p>
+    <div class="fg">
+      <label>To</label>
+      <input id="i-to" maxlength="40" value="Dear Sarah">
+    </div>
+    <div class="fg">
+      <label>Message (Max 200 chars)</label>
+      <textarea id="i-msg" maxlength="200">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
+    </div>
+    <div class="fg">
+      <label>From</label>
+      <input id="i-from" maxlength="40" value="With love, Alex">
+    </div>
+    <div class="fg">
+      <label>Font Style</label>
+      <select id="i-font">
+        <option value="f-script">Handwriting Script (Pen Style)</option>
+        <option value="f-serif">Classic Editorial (Luxury Serif)</option>
+        <option value="f-modern">Modern Clean (Soft Sans)</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Voice Read-Aloud (Optional)</label>
+      <select id="i-voice">
+        <option value="none">No Voice (Soft Instrumental Only)</option>
+        <option value="female">Female Voice (Play on Tap)</option>
+      </select>
+    </div>
+    <button type="button" class="btn" onclick="toEnv()">Preview Card</button>
+  </div>
+
+  <div id="s-env" class="dark-bg hide">
+    <div style="font-size:3rem;margin-bottom:10px">&#9993;</div>
+    <h1 style="color:#ffd166;font-size:1.55rem">A Musical Christmas Card</h1>
+    <p id="env-to" style="color:#dff3fa;margin:8px 0 22px"></p>
+    <button type="button" class="btn" style="max-width:250px" onclick="toIntro()">Tap to Open Card</button>
+    <button type="button" class="btn btn-g" style="max-width:250px" onclick="toEdit()">Back to Edit</button>
+  </div>
+
+  <div id="s-in" class="dark-bg hide">
+    <video id="intro-vid" class="intro-vid" src="intro.mp4" playsinline webkit-playsinline preload="auto"></video>
+    <button type="button" class="btn btn-g" style="max-width:250px" onclick="toLet()">Skip Intro</button>
+  </div>
+
+  <div id="s-let" class="letter-bg hide">
+    <div id="paper" class="paper f-script">
+      <div class="l-to" id="d-to"></div>
+      <div class="l-msg" id="d-msg"></div>
+      <div class="l-from" id="d-from"></div>
+    </div>
+
+    <div id="vox-panel" class="vox-row hide">
+      <button type="button" class="btn" id="b-play-vox" onclick="playVoice()">Play Voice</button>
+      <button type="button" class="btn btn-sub" id="b-stop-vox" onclick="stopVoice()">Stop</button>
+    </div>
+
+    <button type="button" class="btn btn-g" onclick="toEdit()">Edit / Change Font</button>
+  </div>
+</div>
+
+<audio id="bgm-inst" src="instrumental.mp3" loop preload="auto"></audio>
+
+<script>
+var BASE_INST_VOL = 0.20;
+var DUCK_INST_VOL = 0.06;
+var state = { to: '', msg: '', from: '', font: 'f-script', voice: 'none' };
+var cachedVoices = [];
+var speakTimer = null;
+var voiceWarmed = false;
+var introVid = document.getElementById('intro-vid');
+var instAudio = document.getElementById('bgm-inst');
+var btnPlayVox = document.getElementById('b-play-vox');
+
+function loadVoices() {
+  if (!window.speechSynthesis) return;
+  cachedVoices = window.speechSynthesis.getVoices() || [];
+}
+
+function warmUpSpeech() {
+  if (!window.speechSynthesis || voiceWarmed) return;
+  loadVoices();
+  try {
+    var silentUtter = new SpeechSynthesisUtterance(' ');
+    silentUtter.volume = 0;
+    window.speechSynthesis.speak(silentUtter);
+    voiceWarmed = true;
+  } catch (e) {}
+}
+
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function show(id) {
+  ['v-edit', 's-env', 's-in', 's-let'].forEach(function(x) {
+    document.getElementById(x).classList.add('hide');
+  });
+  document.getElementById(id).classList.remove('hide');
+}
+
+function resetVoxBtn() {
+  if (btnPlayVox) btnPlayVox.innerText = 'Play Voice';
+}
+
+function stopAllMedia() {
+  clearTimeout(speakTimer);
+  resetVoxBtn();
+  if (introVid) {
+    introVid.onended = null;
+    introVid.pause();
+    try { introVid.currentTime = 0; } catch (e) {}
+  }
+  if (instAudio) {
+    instAudio.pause();
+    try { instAudio.currentTime = 0; } catch (e) {}
+  }
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function toEdit() { stopAllMedia(); show('v-edit'); }
+
+function toEnv() {
+  warmUpSpeech();
+  stopAllMedia();
+  state.to = document.getElementById('i-to').value.trim() || 'Dear Friend';
+  state.msg = document.getElementById('i-msg').value.trim() || 'Merry Christmas!';
+  state.from = document.getElementById('i-from').value.trim() || 'Best Wishes';
+  state.font = document.getElementById('i-font').value;
+  state.voice = document.getElementById('i-voice').value;
+  document.getElementById('env-to').innerText = 'For ' + state.to;
+  show('s-env');
+}
+
+function toIntro() {
+  warmUpSpeech();
+  stopAllMedia();
+  show('s-in');
+  if (!introVid) { toLet(); return; }
+  introVid.onended = function() { toLet(); };
+  introVid.play().catch(function() {});
+}
+
+function toLet() {
+  if (introVid) {
+    introVid.onended = null;
+    introVid.pause();
+  }
+  show('s-let');
+  document.getElementById('paper').className = 'paper ' + state.font;
+  document.getElementById('d-to').innerText = state.to;
+  document.getElementById('d-msg').innerText = state.msg;
+  document.getElementById('d-from').innerText = state.from;
+  if (instAudio) {
+    instAudio.volume = BASE_INST_VOL;
+    instAudio.play().catch(function() {});
+  }
+  var voxPanel = document.getElementById('vox-panel');
+  if (state.voice === 'none') {
+    voxPanel.classList.add('hide');
+    stopVoice();
+  } else {
+    voxPanel.classList.remove('hide');
+    resetVoxBtn();
+  }
+}
+
+function pickFemaleVoice() {
+  loadVoices();
+  var enVoices = cachedVoices.filter(function(v) {
+    return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
+  });
+  var pool = enVoices.length ? enVoices : cachedVoices;
+  if (!pool.length) return null;
+  var femaleHints = ['samantha', 'victoria', 'karen', 'moira', 'fiona', 'aria', 'jenny', 'zira', 'sfg', 'tpf', 'gba', 'gbc', 'female'];
+  for (var i = 0; i < femaleHints.length; i++) {
+    var hit = pool.find(function(v) {
+      return v.name.toLowerCase().indexOf(femaleHints[i]) !== -1;
+    });
+    if (hit) return hit;
+  }
+  return pool[0];
+}
+
+function playVoice() {
+  if (!window.speechSynthesis || state.voice === 'none') return;
+  clearTimeout(speakTimer);
+  window.speechSynthesis.cancel();
+  if (btnPlayVox) btnPlayVox.innerText = 'Speaking...';
+  speakTimer = setTimeout(function() {
+    var text = state.to + '. ' + state.msg + '. ' + state.from;
+    var utter = new SpeechSynthesisUtterance(text);
+    var chosen = pickFemaleVoice();
+    if (chosen) {
+      utter.voice = chosen;
+      utter.lang = chosen.lang || 'en-US';
+    } else {
+      utter.lang = 'en-US';
+    }
+    utter.rate = 0.94;
+    utter.pitch = 1.04;
+    utter.onstart = function() { if (instAudio) instAudio.volume = DUCK_INST_VOL; };
+    utter.onend = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
+    utter.onerror = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
+    window.speechSynthesis.speak(utter);
+  }, 100);
+}
+
+function stopVoice() {
+  clearTimeout(speakTimer);
+  resetVoxBtn();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (instAudio) instAudio.volume = BASE_INST_VOL;
+}
+</script>
+</body>
+  </html>
