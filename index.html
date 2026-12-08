@@ -23,14 +23,14 @@
   /* 3D 立體質感按鈕 */
   .btn{
     width:100%;
-    padding:9px 14px;
+    padding:9px 12px;
     background:linear-gradient(180deg,#ef4444 0%,#c81e1e 100%);
     color:#fff;
     border:1px solid rgba(255,255,255,.35);
     border-radius:14px;
-    font-size:.86rem;
+    font-size:.84rem;
     font-weight:700;
-    letter-spacing:.2px;
+    letter-spacing:.15px;
     cursor:pointer;
     margin-top:5px;
     box-shadow:0 4px 0 #8f1414,0 8px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45);
@@ -58,27 +58,14 @@
     transform:translateY(3px);
     box-shadow:0 1px 0 #182230,0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)
   }
-
-  /* 專屬連結產生區塊 */
-  .share-box{
-    margin-top:10px;
-    padding:10px;
-    border-radius:12px;
-    background:#f1f5f9;
-    border:1px solid #cbd5e1;
-    text-align:left
+  .btn-gold{
+    background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);
+    box-shadow:0 4px 0 #92400e,0 8px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45)
   }
-  .share-title{font-size:.7rem;font-weight:700;color:#0f4c5c;margin-bottom:4px}
-  .share-url{
-    width:100%;
-    font-size:.72rem;
-    padding:6px 8px;
-    border-radius:8px;
-    border:1px solid #cbd5e1;
-    background:#fff;
-    color:#334155
+  .btn-gold:active{
+    transform:translateY(3px);
+    box-shadow:0 1px 0 #92400e,0 3px 8px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.3)
   }
-  .share-note{font-size:.66rem;color:#64748b;margin-top:5px;line-height:1.35}
 
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
 
@@ -109,7 +96,7 @@
   video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
   .letter-bg{
     background:#8ecae6 url('letter-bg.jpg') center/cover no-repeat;
-    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:18px 15px 10px;gap:5px
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:16px 15px 10px;gap:5px
   }
   .paper{
     background:rgba(255,255,255,.78);
@@ -117,7 +104,7 @@
     -webkit-backdrop-filter:blur(6px);
     border:1.5px solid rgba(255,255,255,.92);
     border-radius:18px;
-    padding:12px 14px;
+    padding:11px 14px;
     text-align:left;
     overflow:hidden;
     box-shadow:0 10px 24px rgba(10,45,65,.18)
@@ -136,6 +123,34 @@
   .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1em}
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
+
+  /* 最下一排：左邊修改、右邊確認並取得卡片網址 */
+  .action-row{display:flex;gap:8px;margin-top:2px}
+  .action-row .btn{margin-top:0;padding:9px 8px;font-size:.78rem;line-height:1.2}
+
+  /* 確認後跳出的專屬卡片網址面板 */
+  .link-sheet{
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border:1.5px solid rgba(255,255,255,.96);
+    border-radius:14px;
+    padding:9px 10px;
+    text-align:left;
+    box-shadow:0 8px 20px rgba(10,45,65,.2)
+  }
+  .link-sheet-title{font-size:.7rem;font-weight:700;color:#0f4c5c;margin-bottom:4px}
+  .link-sheet-input{
+    width:100%;
+    font-size:.7rem;
+    padding:5px 8px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#fff;
+    color:#1e293b
+  }
+  .link-sheet-row{display:flex;gap:6px;margin-top:6px}
+  .link-sheet-row .btn{margin-top:0;padding:7px 8px;font-size:.74rem}
 
   /* 信件最底部：無色塊、微縮小、深藍字清晰好讀 */
   .ip-credit{
@@ -190,14 +205,6 @@
       </select>
     </div>
     <button type="button" class="btn" onclick="toEnv()">Preview Card</button>
-    <button type="button" class="btn btn-g" onclick="generateShareLink()">Generate Share Link</button>
-
-    <div id="share-box" class="share-box hide">
-      <div class="share-title">Recipient Link (No Edit Form for Recipient)</div>
-      <input id="share-url" class="share-url" type="text" readonly onclick="this.select()">
-      <button type="button" class="btn btn-sub" id="b-copy-link" onclick="copyShareLink()">Copy Link</button>
-      <div class="share-note">Send this link to the recipient. When opened, it starts at the envelope without the setup form or Edit button.</div>
-    </div>
   </div>
 
   <div id="s-env" class="env-beach-bg hide">
@@ -227,7 +234,19 @@
       <button type="button" class="btn btn-sub" id="b-stop-vox" onclick="stopVoice()">Stop</button>
     </div>
 
-    <button type="button" class="btn btn-g" id="b-let-edit" onclick="toEdit()">Edit / Change Font</button>
+    <div id="sender-actions" class="action-row">
+      <button type="button" class="btn btn-g" id="b-let-edit" onclick="toEdit()">Edit / Font</button>
+      <button type="button" class="btn btn-gold" id="b-confirm-link" onclick="confirmAndGetLink()">Confirm &amp; Get Card Link</button>
+    </div>
+
+    <div id="link-sheet" class="link-sheet hide">
+      <div class="link-sheet-title">Card Confirmed — Shareable Recipient Link</div>
+      <input id="card-link-out" class="link-sheet-input" type="text" readonly onclick="this.select()">
+      <div class="link-sheet-row">
+        <button type="button" class="btn btn-g" id="b-copy-card-link" onclick="copyCardLink()">Copy Card Link</button>
+        <button type="button" class="btn btn-sub" onclick="closeLinkSheet()">Hide</button>
+      </div>
+    </div>
 
     <div id="ip-credit" class="ip-credit">Music &amp; Card by <span>Oh Bugz</span></div>
   </div>
@@ -348,36 +367,41 @@ function decodeCardPayload(token) {
 }
 
 function buildShareUrl() {
-  syncStateFromInputs();
   var payload = encodeCardPayload(state);
   var baseUrl = window.location.origin + window.location.pathname;
   return baseUrl + '?c=' + encodeURIComponent(payload);
 }
 
-function generateShareLink() {
+function confirmAndGetLink() {
+  if (isRecipientMode) return;
   var url = buildShareUrl();
-  var box = document.getElementById('share-box');
-  var inputEl = document.getElementById('share-url');
-  var copyBtn = document.getElementById('b-copy-link');
-  if (inputEl) inputEl.value = url;
-  if (copyBtn) copyBtn.innerText = 'Copy Link';
-  if (box) box.classList.remove('hide');
+  var outEl = document.getElementById('card-link-out');
+  var copyBtn = document.getElementById('b-copy-card-link');
+  var sheet = document.getElementById('link-sheet');
+  if (outEl) outEl.value = url;
+  if (copyBtn) copyBtn.innerText = 'Copy Card Link';
+  if (sheet) sheet.classList.remove('hide');
 }
 
-function copyShareLink() {
-  var inputEl = document.getElementById('share-url');
-  var copyBtn = document.getElementById('b-copy-link');
-  if (!inputEl || !inputEl.value) return;
+function closeLinkSheet() {
+  var sheet = document.getElementById('link-sheet');
+  if (sheet) sheet.classList.add('hide');
+}
+
+function copyCardLink() {
+  var outEl = document.getElementById('card-link-out');
+  var copyBtn = document.getElementById('b-copy-card-link');
+  if (!outEl || !outEl.value) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(inputEl.value).then(function() {
+    navigator.clipboard.writeText(outEl.value).then(function() {
       if (copyBtn) copyBtn.innerText = 'Copied!';
     }).catch(function() {
-      inputEl.select();
+      outEl.select();
       try { document.execCommand('copy'); } catch (e) {}
       if (copyBtn) copyBtn.innerText = 'Copied!';
     });
   } else {
-    inputEl.select();
+    outEl.select();
     try { document.execCommand('copy'); } catch (e) {}
     if (copyBtn) copyBtn.innerText = 'Copied!';
   }
@@ -386,14 +410,17 @@ function copyShareLink() {
 function applyRecipientModeUI(recipient) {
   isRecipientMode = !!recipient;
   var envEditBtn = document.getElementById('b-env-edit');
-  var letEditBtn = document.getElementById('b-let-edit');
+  var senderActions = document.getElementById('sender-actions');
+  var linkSheet = document.getElementById('link-sheet');
   if (envEditBtn) envEditBtn.classList.toggle('hide', isRecipientMode);
-  if (letEditBtn) letEditBtn.classList.toggle('hide', isRecipientMode);
+  if (senderActions) senderActions.classList.toggle('hide', isRecipientMode);
+  if (isRecipientMode && linkSheet) linkSheet.classList.add('hide');
 }
 
 function toEdit() {
   if (isRecipientMode) return;
   stopAllMedia();
+  closeLinkSheet();
   updateMsgCnt();
   show('v-edit');
 }
@@ -401,6 +428,7 @@ function toEdit() {
 function toEnv() {
   warmUpSpeech();
   stopAllMedia();
+  closeLinkSheet();
   if (introVid) {
     try { introVid.load(); } catch (e) {}
   }
@@ -415,6 +443,7 @@ function toEnv() {
 function toIntro() {
   warmUpSpeech();
   stopAllMedia();
+  closeLinkSheet();
   show('s-in');
   if (!introVid) { toLet(); return; }
   introVid.onended = function() { toLet(); };
@@ -528,13 +557,4 @@ function stopVoice() {
   if (decoded) {
     state = decoded;
     applyRecipientModeUI(true);
-    document.getElementById('env-to').innerText = 'For ' + state.to;
-    show('s-env');
-  } else {
-    applyRecipientModeUI(false);
-    show('v-edit');
-  }
-})();
-</script>
-</body>
-</html>
+    document.getElementById('env-to').
