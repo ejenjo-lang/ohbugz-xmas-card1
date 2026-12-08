@@ -59,7 +59,7 @@
 
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
 
-  /* 信封頁：滿月海灘底圖 + 白色半透明毛玻璃色塊置中微偏上 */
+  /* 信封頁：滿月海灘底圖 + 白色半透明毛玻璃色塊 */
   .env-beach-bg{
     background:#0c2b38 url('env-bg.jpg') center/cover no-repeat;
     color:#1e293b;
@@ -107,22 +107,24 @@
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
 
-  /* 信件最底部清楚又克制的 Oh Bugz 署名膠囊 */
+  /* 信件最底部：與信紙同款的微透明白色毛玻璃色塊 + 深藍字署名 */
   .ip-credit{
     margin-top:auto;
     align-self:center;
-    padding:4px 12px;
-    border-radius:999px;
-    background:rgba(12,43,56,.74);
-    border:1px solid rgba(255,209,102,.65);
+    padding:5px 14px;
+    border-radius:12px;
+    background:rgba(255,255,255,.76);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.9);
     font-size:.76rem;
     font-weight:600;
-    letter-spacing:.35px;
-    color:#fff8e7;
-    box-shadow:0 4px 10px rgba(0,0,0,.22)
+    letter-spacing:.25px;
+    color:#0f4c5c;
+    box-shadow:0 6px 14px rgba(10,45,65,.14)
   }
   .ip-credit span{
-    color:#ffd166;
+    color:#0f4c5c;
     font-weight:700
   }
 </style>
