@@ -16,7 +16,7 @@
   .fg{text-align:left;margin-bottom:8px}
   .lbl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
   label{display:block;font-size:.72rem;font-weight:700;color:#0f4c5c;margin-bottom:0}
-  .char-cnt{font-size:.68rem;font-weight:600;color:#64748b}
+  .char-cnt{font-size:.68rem;font-weight:700;color:#475569}
   input,textarea,select{width:100%;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.86rem;background:#fff;color:#1e293b}
   textarea{min-height:66px}
 
@@ -183,7 +183,7 @@
         <label for="i-msg">Message</label>
         <span id="msg-cnt" class="char-cnt">0 / 250</span>
       </div>
-      <textarea id="i-msg" maxlength="250" oninput="updateMsgCnt()">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
+      <textarea id="i-msg" maxlength="250">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
     </div>
     <div class="fg">
       <label>From</label>
@@ -204,7 +204,7 @@
         <option value="female">Female Voice (Play on Tap)</option>
       </select>
     </div>
-    <button type="button" class="btn" onclick="toEnv()">Preview Card</button>
+    <button type="button" class="btn" id="b-preview" onclick="toEnv()">Preview Card</button>
   </div>
 
   <div id="s-env" class="env-beach-bg hide">
@@ -240,7 +240,7 @@
     </div>
 
     <div id="link-sheet" class="link-sheet hide">
-      <div class="link-sheet-title">Card Confirmed — Shareable Recipient Link</div>
+      <div class="link-sheet-title">Card Confirmed - Shareable Recipient Link</div>
       <input id="card-link-out" class="link-sheet-input" type="text" readonly onclick="this.select()">
       <div class="link-sheet-row">
         <button type="button" class="btn btn-g" id="b-copy-card-link" onclick="copyCardLink()">Copy Card Link</button>
@@ -270,7 +270,15 @@ var msgCnt = document.getElementById('msg-cnt');
 
 function updateMsgCnt() {
   if (!msgInput || !msgCnt) return;
-  msgCnt.innerText = msgInput.value.length + ' / 250';
+  msgCnt.textContent = msgInput.value.length + ' / 250';
+}
+
+if (msgInput) {
+  ['input', 'change', 'keyup', 'paste'].forEach(function(ev) {
+    msgInput.addEventListener(ev, function() {
+      setTimeout(updateMsgCnt, 0);
+    });
+  });
 }
 updateMsgCnt();
 
@@ -297,13 +305,15 @@ if (window.speechSynthesis) {
 
 function show(id) {
   ['v-edit', 's-env', 's-in', 's-let'].forEach(function(x) {
-    document.getElementById(x).classList.add('hide');
+    var el = document.getElementById(x);
+    if (el) el.classList.add('hide');
   });
-  document.getElementById(id).classList.remove('hide');
+  var target = document.getElementById(id);
+  if (target) target.classList.remove('hide');
 }
 
 function resetVoxBtn() {
-  if (btnPlayVox) btnPlayVox.innerText = 'Play Voice';
+  if (btnPlayVox) btnPlayVox.textContent = 'Play Voice';
 }
 
 function stopAllMedia() {
@@ -311,24 +321,29 @@ function stopAllMedia() {
   resetVoxBtn();
   if (introVid) {
     introVid.onended = null;
-    introVid.pause();
+    try { introVid.pause(); } catch (e) {}
     try { introVid.currentTime = 0; } catch (e) {}
   }
   if (instAudio) {
-    instAudio.pause();
+    try { instAudio.pause(); } catch (e) {}
     try { instAudio.currentTime = 0; } catch (e) {}
   }
   if (window.speechSynthesis) {
-    window.speechSynthesis.cancel();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
   }
 }
 
 function syncStateFromInputs() {
-  state.to = document.getElementById('i-to').value.trim() || 'Dear Friend';
-  state.msg = document.getElementById('i-msg').value.trim() || 'Merry Christmas!';
-  state.from = document.getElementById('i-from').value.trim() || 'Best Wishes';
-  state.font = document.getElementById('i-font').value;
-  state.voice = document.getElementById('i-voice').value;
+  var toEl = document.getElementById('i-to');
+  var msgEl = document.getElementById('i-msg');
+  var fromEl = document.getElementById('i-from');
+  var fontEl = document.getElementById('i-font');
+  var voiceEl = document.getElementById('i-voice');
+  state.to = (toEl && toEl.value.trim()) ? toEl.value.trim() : 'Dear Friend';
+  state.msg = (msgEl && msgEl.value.trim()) ? msgEl.value.trim() : 'Merry Christmas!';
+  state.from = (fromEl && fromEl.value.trim()) ? fromEl.value.trim() : 'Best Wishes';
+  state.font = fontEl ? fontEl.value : 'f-script';
+  state.voice = voiceEl ? voiceEl.value : 'none';
 }
 
 function encodeCardPayload(obj) {
@@ -374,12 +389,13 @@ function buildShareUrl() {
 
 function confirmAndGetLink() {
   if (isRecipientMode) return;
+  syncStateFromInputs();
   var url = buildShareUrl();
   var outEl = document.getElementById('card-link-out');
   var copyBtn = document.getElementById('b-copy-card-link');
   var sheet = document.getElementById('link-sheet');
   if (outEl) outEl.value = url;
-  if (copyBtn) copyBtn.innerText = 'Copy Card Link';
+  if (copyBtn) copyBtn.textContent = 'Copy Card Link';
   if (sheet) sheet.classList.remove('hide');
 }
 
@@ -394,16 +410,16 @@ function copyCardLink() {
   if (!outEl || !outEl.value) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(outEl.value).then(function() {
-      if (copyBtn) copyBtn.innerText = 'Copied!';
+      if (copyBtn) copyBtn.textContent = 'Copied!';
     }).catch(function() {
       outEl.select();
       try { document.execCommand('copy'); } catch (e) {}
-      if (copyBtn) copyBtn.innerText = 'Copied!';
+      if (copyBtn) copyBtn.textContent = 'Copied!';
     });
   } else {
     outEl.select();
     try { document.execCommand('copy'); } catch (e) {}
-    if (copyBtn) copyBtn.innerText = 'Copied!';
+    if (copyBtn) copyBtn.textContent = 'Copied!';
   }
 }
 
@@ -436,7 +452,8 @@ function toEnv() {
     try { instAudio.load(); } catch (e) {}
   }
   syncStateFromInputs();
-  document.getElementById('env-to').innerText = 'For ' + state.to;
+  var envTo = document.getElementById('env-to');
+  if (envTo) envTo.textContent = 'For ' + state.to;
   show('s-env');
 }
 
@@ -447,7 +464,10 @@ function toIntro() {
   show('s-in');
   if (!introVid) { toLet(); return; }
   introVid.onended = function() { toLet(); };
-  introVid.play().catch(function() {});
+  try {
+    var p = introVid.play();
+    if (p && p.catch) p.catch(function() {});
+  } catch (e) {}
 }
 
 function hasChinese(str) {
@@ -457,25 +477,32 @@ function hasChinese(str) {
 function toLet() {
   if (introVid) {
     introVid.onended = null;
-    introVid.pause();
+    try { introVid.pause(); } catch (e) {}
   }
   show('s-let');
   var combinedText = state.to + ' ' + state.msg + ' ' + state.from;
   var zhClass = hasChinese(combinedText) ? ' zh-mode' : '';
-  document.getElementById('paper').className = 'paper ' + state.font + zhClass;
-  document.getElementById('d-to').innerText = state.to;
-  document.getElementById('d-msg').innerText = state.msg;
-  document.getElementById('d-from').innerText = state.from;
+  var paper = document.getElementById('paper');
+  if (paper) paper.className = 'paper ' + state.font + zhClass;
+  var dTo = document.getElementById('d-to');
+  var dMsg = document.getElementById('d-msg');
+  var dFrom = document.getElementById('d-from');
+  if (dTo) dTo.textContent = state.to;
+  if (dMsg) dMsg.textContent = state.msg;
+  if (dFrom) dFrom.textContent = state.from;
   if (instAudio) {
     instAudio.volume = BASE_INST_VOL;
-    instAudio.play().catch(function() {});
+    try {
+      var ap = instAudio.play();
+      if (ap && ap.catch) ap.catch(function() {});
+    } catch (e) {}
   }
   var voxPanel = document.getElementById('vox-panel');
   if (state.voice === 'none') {
-    voxPanel.classList.add('hide');
+    if (voxPanel) voxPanel.classList.add('hide');
     stopVoice();
   } else {
-    voxPanel.classList.remove('hide');
+    if (voxPanel) voxPanel.classList.remove('hide');
     resetVoxBtn();
   }
 }
@@ -521,8 +548,8 @@ function pickVoiceForText(text) {
 function playVoice() {
   if (!window.speechSynthesis || state.voice === 'none') return;
   clearTimeout(speakTimer);
-  window.speechSynthesis.cancel();
-  if (btnPlayVox) btnPlayVox.innerText = 'Speaking...';
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+  if (btnPlayVox) btnPlayVox.textContent = 'Speaking...';
   speakTimer = setTimeout(function() {
     var text = state.to + '. ' + state.msg + '. ' + state.from;
     var utter = new SpeechSynthesisUtterance(text);
@@ -530,31 +557,4 @@ function playVoice() {
     if (chosen) {
       utter.voice = chosen;
       utter.lang = chosen.lang;
-    } else {
-      utter.lang = hasChinese(text) ? 'zh-TW' : 'en-US';
-    }
-    utter.volume = 1.0;
-    utter.rate = 0.94;
-    utter.pitch = 1.04;
-    utter.onstart = function() { if (instAudio) instAudio.volume = DUCK_INST_VOL; };
-    utter.onend = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
-    utter.onerror = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
-    window.speechSynthesis.speak(utter);
-  }, 100);
-}
-
-function stopVoice() {
-  clearTimeout(speakTimer);
-  resetVoxBtn();
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-  if (instAudio) instAudio.volume = BASE_INST_VOL;
-}
-
-(function initFromUrl() {
-  var params = new URLSearchParams(window.location.search || '');
-  var token = params.get('c');
-  var decoded = decodeCardPayload(token);
-  if (decoded) {
-    state = decoded;
-    applyRecipientModeUI(true);
-    document.getElementById('env-to').
+    } els
