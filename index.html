@@ -23,16 +23,16 @@
   /* 3D 立體質感按鈕 */
   .btn{
     width:100%;
-    padding:10px 14px;
+    padding:9px 14px;
     background:linear-gradient(180deg,#ef4444 0%,#c81e1e 100%);
     color:#fff;
     border:1px solid rgba(255,255,255,.35);
     border-radius:14px;
-    font-size:.88rem;
+    font-size:.86rem;
     font-weight:700;
     letter-spacing:.2px;
     cursor:pointer;
-    margin-top:6px;
+    margin-top:5px;
     box-shadow:0 4px 0 #8f1414,0 8px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45);
     text-shadow:0 1px 2px rgba(0,0,0,.25);
     transition:transform .1s ease,box-shadow .1s ease,filter .15s ease
@@ -109,7 +109,7 @@
   video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
   .letter-bg{
     background:#8ecae6 url('letter-bg.jpg') center/cover no-repeat;
-    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:24px 16px 10px;gap:6px
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:18px 15px 10px;gap:5px
   }
   .paper{
     background:rgba(255,255,255,.78);
@@ -117,16 +117,23 @@
     -webkit-backdrop-filter:blur(6px);
     border:1.5px solid rgba(255,255,255,.92);
     border-radius:18px;
-    padding:13px 15px;
+    padding:12px 14px;
     text-align:left;
+    overflow:hidden;
     box-shadow:0 10px 24px rgba(10,45,65,.18)
   }
-  .f-script{font-family:'Dancing Script',cursive;font-size:1.18rem;line-height:1.32}
-  .f-serif{font-family:'Playfair Display',serif;font-size:.88rem;line-height:1.45}
-  .f-modern{font-family:'Quicksand',sans-serif;font-size:.85rem;line-height:1.42}
-  .l-to{color:#b52424;font-weight:700;font-size:1.12em;margin-bottom:4px}
-  .l-msg{white-space:pre-wrap;margin-bottom:6px;color:#1e293b}
-  .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1.02em}
+  .f-script{font-family:'Dancing Script',cursive;font-size:1.15rem;line-height:1.28}
+  .f-serif{font-family:'Playfair Display',serif;font-size:.86rem;line-height:1.38}
+  .f-modern{font-family:'Quicksand',sans-serif;font-size:.84rem;line-height:1.36}
+
+  /* 遇到中文字時自動收斂字級，避免草寫字體把信紙框撐爆 */
+  .paper.zh-mode.f-script{font-size:.76rem;line-height:1.32;letter-spacing:.2px}
+  .paper.zh-mode.f-serif{font-size:.76rem;line-height:1.34;letter-spacing:.2px}
+  .paper.zh-mode.f-modern{font-size:.76rem;line-height:1.34;letter-spacing:.2px}
+
+  .l-to{color:#b52424;font-weight:700;font-size:1.08em;margin-bottom:3px}
+  .l-msg{white-space:pre-wrap;word-break:break-word;margin-bottom:5px;color:#1e293b}
+  .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1em}
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
 
@@ -414,13 +421,19 @@ function toIntro() {
   introVid.play().catch(function() {});
 }
 
+function hasChinese(str) {
+  return /[\u4e00-\u9fff]/.test(str || '');
+}
+
 function toLet() {
   if (introVid) {
     introVid.onended = null;
     introVid.pause();
   }
   show('s-let');
-  document.getElementById('paper').className = 'paper ' + state.font;
+  var combinedText = state.to + ' ' + state.msg + ' ' + state.from;
+  var zhClass = hasChinese(combinedText) ? ' zh-mode' : '';
+  document.getElementById('paper').className = 'paper ' + state.font + zhClass;
   document.getElementById('d-to').innerText = state.to;
   document.getElementById('d-msg').innerText = state.msg;
   document.getElementById('d-from').innerText = state.from;
@@ -436,10 +449,6 @@ function toLet() {
     voxPanel.classList.remove('hide');
     resetVoxBtn();
   }
-}
-
-function hasChinese(str) {
-  return /[\u4e00-\u9fff]/.test(str || '');
 }
 
 function pickVoiceForText(text) {
