@@ -20,7 +20,6 @@
   input,textarea,select{width:100%;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.86rem;background:#fff;color:#1e293b}
   textarea{min-height:66px}
 
-  /* 3D 立體質感按鈕 */
   .btn{
     width:100%;
     padding:9px 12px;
@@ -69,7 +68,6 @@
 
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
 
-  /* 信封頁：滿月海灘底圖 + 白色半透明毛玻璃色塊 */
   .env-beach-bg{
     background:#0c2b38 url('env-bg.jpg') center/cover no-repeat;
     color:#1e293b;
@@ -113,7 +111,6 @@
   .f-serif{font-family:'Playfair Display',serif;font-size:.86rem;line-height:1.38}
   .f-modern{font-family:'Quicksand',sans-serif;font-size:.84rem;line-height:1.36}
 
-  /* 遇到中文字時自動收斂字級，避免草寫字體把信紙框撐爆 */
   .paper.zh-mode.f-script{font-size:.76rem;line-height:1.32;letter-spacing:.2px}
   .paper.zh-mode.f-serif{font-size:.76rem;line-height:1.34;letter-spacing:.2px}
   .paper.zh-mode.f-modern{font-size:.76rem;line-height:1.34;letter-spacing:.2px}
@@ -124,11 +121,9 @@
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
 
-  /* 最下一排：左邊修改、右邊確認並取得卡片網址 */
   .action-row{display:flex;gap:8px;margin-top:2px}
   .action-row .btn{margin-top:0;padding:9px 8px;font-size:.78rem;line-height:1.2}
 
-  /* 確認後跳出的專屬卡片網址面板 */
   .link-sheet{
     background:rgba(255,255,255,.92);
     backdrop-filter:blur(8px);
@@ -152,7 +147,6 @@
   .link-sheet-row{display:flex;gap:6px;margin-top:6px}
   .link-sheet-row .btn{margin-top:0;padding:7px 8px;font-size:.74rem}
 
-  /* 信件最底部：無色塊、微縮小、深藍字清晰好讀 */
   .ip-credit{
     margin-top:auto;
     align-self:center;
@@ -173,7 +167,7 @@
 <div class="frame">
   <div id="v-edit" class="pad">
     <h1>🎄 Musical Christmas eCard ✨</h1>
-    <p class="sub">9:16 Vertical Card · Video + Instrumental + Optional Voice</p>
+    <p class="sub">9:16 Vertical Card · Video + Instrumental + Voice (v2)</p>
     <div class="fg">
       <label>To</label>
       <input id="i-to" maxlength="40" value="Dear Sarah">
@@ -181,9 +175,9 @@
     <div class="fg">
       <div class="lbl-row">
         <label for="i-msg">Message</label>
-        <span id="msg-cnt" class="char-cnt">0 / 250</span>
+        <span id="msg-cnt" class="char-cnt">85 / 250</span>
       </div>
-      <textarea id="i-msg" maxlength="250">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
+      <textarea id="i-msg" maxlength="250" oninput="document.getElementById('msg-cnt').textContent = this.value.length + ' / 250'">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
     </div>
     <div class="fg">
       <label>From</label>
@@ -271,14 +265,6 @@ var msgCnt = document.getElementById('msg-cnt');
 function updateMsgCnt() {
   if (!msgInput || !msgCnt) return;
   msgCnt.textContent = msgInput.value.length + ' / 250';
-}
-
-if (msgInput) {
-  ['input', 'change', 'keyup', 'paste'].forEach(function(ev) {
-    msgInput.addEventListener(ev, function() {
-      setTimeout(updateMsgCnt, 0);
-    });
-  });
 }
 updateMsgCnt();
 
@@ -557,4 +543,43 @@ function playVoice() {
     if (chosen) {
       utter.voice = chosen;
       utter.lang = chosen.lang;
-    } els
+    } else {
+      utter.lang = hasChinese(text) ? 'zh-TW' : 'en-US';
+    }
+    utter.volume = 1.0;
+    utter.rate = 0.94;
+    utter.pitch = 1.04;
+    utter.onstart = function() { if (instAudio) instAudio.volume = DUCK_INST_VOL; };
+    utter.onend = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
+    utter.onerror = function() { if (instAudio) instAudio.volume = BASE_INST_VOL; resetVoxBtn(); };
+    try { window.speechSynthesis.speak(utter); } catch (e) { resetVoxBtn(); }
+  }, 100);
+}
+
+function stopVoice() {
+  clearTimeout(speakTimer);
+  resetVoxBtn();
+  if (window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (instAudio) instAudio.volume = BASE_INST_VOL;
+}
+
+(function initFromUrl() {
+  var params = new URLSearchParams(window.location.search || '');
+  var token = params.get('c');
+  var decoded = decodeCardPayload(token);
+  if (decoded) {
+    state = decoded;
+    applyRecipientModeUI(true);
+    var envTo = document.getElementById('env-to');
+    if (envTo) envTo.textContent = 'For ' + state.to;
+    show('s-env');
+  } else {
+    applyRecipientModeUI(false);
+    show('v-edit');
+  }
+})();
+</script>
+</body>
+</html>
