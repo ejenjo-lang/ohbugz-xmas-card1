@@ -10,15 +10,15 @@
   body{background:#091d26;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:'Quicksand',sans-serif;padding:10px}
   .frame{width:100%;max-width:390px;aspect-ratio:9 / 16;max-height:92vh;background:#fffdf7;color:#222;border-radius:22px;border:3px solid #ffd166;overflow:hidden;display:flex;flex-direction:column;justify-content:center;position:relative;box-shadow:0 16px 36px rgba(0,0,0,.35)}
   .hide{display:none!important}
-  .pad{padding:22px 18px;text-align:center;overflow-y:auto}
+  .pad{padding:20px 18px;text-align:center;overflow-y:auto}
   h1{font-family:'Playfair Display',serif;color:#b52424;font-size:1.32rem;margin-bottom:4px}
-  .sub{font-size:.78rem;color:#5c6b73;margin-bottom:12px}
-  .fg{text-align:left;margin-bottom:9px}
+  .sub{font-size:.78rem;color:#5c6b73;margin-bottom:10px}
+  .fg{text-align:left;margin-bottom:8px}
   .lbl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
   label{display:block;font-size:.72rem;font-weight:700;color:#0f4c5c;margin-bottom:0}
   .char-cnt{font-size:.68rem;font-weight:600;color:#64748b}
-  input,textarea,select{width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.88rem;background:#fff;color:#1e293b}
-  textarea{min-height:72px}
+  input,textarea,select{width:100%;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.86rem;background:#fff;color:#1e293b}
+  textarea{min-height:66px}
 
   /* 3D 立體質感按鈕 */
   .btn{
@@ -58,6 +58,27 @@
     transform:translateY(3px);
     box-shadow:0 1px 0 #182230,0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)
   }
+
+  /* 專屬連結產生區塊 */
+  .share-box{
+    margin-top:10px;
+    padding:10px;
+    border-radius:12px;
+    background:#f1f5f9;
+    border:1px solid #cbd5e1;
+    text-align:left
+  }
+  .share-title{font-size:.7rem;font-weight:700;color:#0f4c5c;margin-bottom:4px}
+  .share-url{
+    width:100%;
+    font-size:.72rem;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#fff;
+    color:#334155
+  }
+  .share-note{font-size:.66rem;color:#64748b;margin-top:5px;line-height:1.35}
 
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
 
@@ -162,6 +183,14 @@
       </select>
     </div>
     <button type="button" class="btn" onclick="toEnv()">Preview Card</button>
+    <button type="button" class="btn btn-g" onclick="generateShareLink()">Generate Share Link</button>
+
+    <div id="share-box" class="share-box hide">
+      <div class="share-title">Recipient Link (No Edit Form for Recipient)</div>
+      <input id="share-url" class="share-url" type="text" readonly onclick="this.select()">
+      <button type="button" class="btn btn-sub" id="b-copy-link" onclick="copyShareLink()">Copy Link</button>
+      <div class="share-note">Send this link to the recipient. When opened, it starts at the envelope without the setup form or Edit button.</div>
+    </div>
   </div>
 
   <div id="s-env" class="env-beach-bg hide">
@@ -170,7 +199,7 @@
       <h1 style="color:#b52424;font-size:1.42rem">A Musical Christmas Card</h1>
       <p id="env-to" style="color:#0f4c5c;font-weight:700;margin:6px 0 14px"></p>
       <button type="button" class="btn" onclick="toIntro()">Tap to Open Card</button>
-      <button type="button" class="btn btn-g" onclick="toEdit()">Back to Edit</button>
+      <button type="button" class="btn btn-g" id="b-env-edit" onclick="toEdit()">Back to Edit</button>
     </div>
   </div>
 
@@ -191,7 +220,7 @@
       <button type="button" class="btn btn-sub" id="b-stop-vox" onclick="stopVoice()">Stop</button>
     </div>
 
-    <button type="button" class="btn btn-g" onclick="toEdit()">Edit / Change Font</button>
+    <button type="button" class="btn btn-g" id="b-let-edit" onclick="toEdit()">Edit / Change Font</button>
 
     <div id="ip-credit" class="ip-credit">Music &amp; Card by <span>Oh Bugz</span></div>
   </div>
@@ -203,6 +232,7 @@
 var BASE_INST_VOL = 0.85;
 var DUCK_INST_VOL = 0.55;
 var state = { to: '', msg: '', from: '', font: 'f-script', voice: 'none' };
+var isRecipientMode = false;
 var cachedVoices = [];
 var speakTimer = null;
 var voiceWarmed = false;
@@ -267,7 +297,99 @@ function stopAllMedia() {
   }
 }
 
-function toEdit() { stopAllMedia(); updateMsgCnt(); show('v-edit'); }
+function syncStateFromInputs() {
+  state.to = document.getElementById('i-to').value.trim() || 'Dear Friend';
+  state.msg = document.getElementById('i-msg').value.trim() || 'Merry Christmas!';
+  state.from = document.getElementById('i-from').value.trim() || 'Best Wishes';
+  state.font = document.getElementById('i-font').value;
+  state.voice = document.getElementById('i-voice').value;
+}
+
+function encodeCardPayload(obj) {
+  var jsonStr = JSON.stringify(obj);
+  var bytes = new TextEncoder().encode(jsonStr);
+  var binary = '';
+  for (var i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeCardPayload(token) {
+  if (!token) return null;
+  try {
+    var b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var binary = atob(b64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    var jsonStr = new TextDecoder().decode(bytes);
+    var parsed = JSON.parse(jsonStr);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      to: String(parsed.to || 'Dear Friend').slice(0, 40),
+      msg: String(parsed.msg || 'Merry Christmas!').slice(0, 250),
+      from: String(parsed.from || 'Best Wishes').slice(0, 40),
+      font: ['f-script', 'f-serif', 'f-modern'].indexOf(parsed.font) !== -1 ? parsed.font : 'f-script',
+      voice: parsed.voice === 'female' ? 'female' : 'none'
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function buildShareUrl() {
+  syncStateFromInputs();
+  var payload = encodeCardPayload(state);
+  var baseUrl = window.location.origin + window.location.pathname;
+  return baseUrl + '?c=' + encodeURIComponent(payload);
+}
+
+function generateShareLink() {
+  var url = buildShareUrl();
+  var box = document.getElementById('share-box');
+  var inputEl = document.getElementById('share-url');
+  var copyBtn = document.getElementById('b-copy-link');
+  if (inputEl) inputEl.value = url;
+  if (copyBtn) copyBtn.innerText = 'Copy Link';
+  if (box) box.classList.remove('hide');
+}
+
+function copyShareLink() {
+  var inputEl = document.getElementById('share-url');
+  var copyBtn = document.getElementById('b-copy-link');
+  if (!inputEl || !inputEl.value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(inputEl.value).then(function() {
+      if (copyBtn) copyBtn.innerText = 'Copied!';
+    }).catch(function() {
+      inputEl.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      if (copyBtn) copyBtn.innerText = 'Copied!';
+    });
+  } else {
+    inputEl.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    if (copyBtn) copyBtn.innerText = 'Copied!';
+  }
+}
+
+function applyRecipientModeUI(recipient) {
+  isRecipientMode = !!recipient;
+  var envEditBtn = document.getElementById('b-env-edit');
+  var letEditBtn = document.getElementById('b-let-edit');
+  if (envEditBtn) envEditBtn.classList.toggle('hide', isRecipientMode);
+  if (letEditBtn) letEditBtn.classList.toggle('hide', isRecipientMode);
+}
+
+function toEdit() {
+  if (isRecipientMode) return;
+  stopAllMedia();
+  updateMsgCnt();
+  show('v-edit');
+}
 
 function toEnv() {
   warmUpSpeech();
@@ -278,11 +400,7 @@ function toEnv() {
   if (instAudio) {
     try { instAudio.load(); } catch (e) {}
   }
-  state.to = document.getElementById('i-to').value.trim() || 'Dear Friend';
-  state.msg = document.getElementById('i-msg').value.trim() || 'Merry Christmas!';
-  state.from = document.getElementById('i-from').value.trim() || 'Best Wishes';
-  state.font = document.getElementById('i-font').value;
-  state.voice = document.getElementById('i-voice').value;
+  syncStateFromInputs();
   document.getElementById('env-to').innerText = 'For ' + state.to;
   show('s-env');
 }
@@ -393,6 +511,21 @@ function stopVoice() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   if (instAudio) instAudio.volume = BASE_INST_VOL;
 }
+
+(function initFromUrl() {
+  var params = new URLSearchParams(window.location.search || '');
+  var token = params.get('c');
+  var decoded = decodeCardPayload(token);
+  if (decoded) {
+    state = decoded;
+    applyRecipientModeUI(true);
+    document.getElementById('env-to').innerText = 'For ' + state.to;
+    show('s-env');
+  } else {
+    applyRecipientModeUI(false);
+    show('v-edit');
+  }
+})();
 </script>
 </body>
 </html>
