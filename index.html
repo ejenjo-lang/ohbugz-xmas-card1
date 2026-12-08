@@ -23,16 +23,16 @@
   /* 3D 立體質感按鈕 */
   .btn{
     width:100%;
-    padding:11px 14px;
+    padding:10px 14px;
     background:linear-gradient(180deg,#ef4444 0%,#c81e1e 100%);
     color:#fff;
     border:1px solid rgba(255,255,255,.35);
     border-radius:14px;
-    font-size:.9rem;
+    font-size:.88rem;
     font-weight:700;
     letter-spacing:.2px;
     cursor:pointer;
-    margin-top:8px;
+    margin-top:6px;
     box-shadow:0 4px 0 #8f1414,0 8px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45);
     text-shadow:0 1px 2px rgba(0,0,0,.25);
     transition:transform .1s ease,box-shadow .1s ease,filter .15s ease
@@ -88,7 +88,7 @@
   video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
   .letter-bg{
     background:#8ecae6 url('letter-bg.jpg') center/cover no-repeat;
-    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:34px 18px 12px;gap:8px
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:24px 16px 10px;gap:6px
   }
   .paper{
     background:rgba(255,255,255,.78);
@@ -96,18 +96,16 @@
     -webkit-backdrop-filter:blur(6px);
     border:1.5px solid rgba(255,255,255,.92);
     border-radius:18px;
-    padding:15px 16px;
+    padding:13px 15px;
     text-align:left;
-    max-height:235px;
-    overflow-y:auto;
     box-shadow:0 10px 24px rgba(10,45,65,.18)
   }
-  .f-script{font-family:'Dancing Script',cursive;font-size:1.24rem;line-height:1.38}
-  .f-serif{font-family:'Playfair Display',serif;font-size:.92rem;line-height:1.55}
-  .f-modern{font-family:'Quicksand',sans-serif;font-size:.88rem;line-height:1.5}
-  .l-to{color:#b52424;font-weight:700;font-size:1.15em;margin-bottom:5px}
-  .l-msg{white-space:pre-wrap;margin-bottom:8px;color:#1e293b}
-  .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1.05em}
+  .f-script{font-family:'Dancing Script',cursive;font-size:1.18rem;line-height:1.32}
+  .f-serif{font-family:'Playfair Display',serif;font-size:.88rem;line-height:1.45}
+  .f-modern{font-family:'Quicksand',sans-serif;font-size:.85rem;line-height:1.42}
+  .l-to{color:#b52424;font-weight:700;font-size:1.12em;margin-bottom:4px}
+  .l-msg{white-space:pre-wrap;margin-bottom:6px;color:#1e293b}
+  .l-from{text-align:right;color:#0f766e;font-weight:700;font-size:1.02em}
   .vox-row{display:flex;gap:8px;margin-top:2px}
   .vox-row .btn{margin-top:0}
 
@@ -140,9 +138,9 @@
     <div class="fg">
       <div class="lbl-row">
         <label for="i-msg">Message</label>
-        <span id="msg-cnt" class="char-cnt">0 / 260</span>
+        <span id="msg-cnt" class="char-cnt">0 / 250</span>
       </div>
-      <textarea id="i-msg" maxlength="260" oninput="updateMsgCnt()">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
+      <textarea id="i-msg" maxlength="250" oninput="updateMsgCnt()">Wishing you a magical Hawaii Christmas filled with sunshine, warmth, and joyful music!</textarea>
     </div>
     <div class="fg">
       <label>From</label>
@@ -216,7 +214,7 @@ var msgCnt = document.getElementById('msg-cnt');
 
 function updateMsgCnt() {
   if (!msgInput || !msgCnt) return;
-  msgCnt.innerText = msgInput.value.length + ' / 260';
+  msgCnt.innerText = msgInput.value.length + ' / 250';
 }
 updateMsgCnt();
 
@@ -322,13 +320,30 @@ function toLet() {
   }
 }
 
-function pickFemaleVoice() {
+function hasChinese(str) {
+  return /[\u4e00-\u9fff]/.test(str || '');
+}
+
+function pickVoiceForText(text) {
   loadVoices();
+  if (!cachedVoices.length) return null;
+  if (hasChinese(text)) {
+    var zhVoices = cachedVoices.filter(function(v) {
+      return v.lang && v.lang.toLowerCase().indexOf('zh') === 0;
+    });
+    if (zhVoices.length) {
+      var twFirst = zhVoices.find(function(v) {
+        return v.lang.toLowerCase().indexOf('tw') !== -1 || v.lang.toLowerCase().indexOf('hk') !== -1;
+      });
+      return twFirst || zhVoices[0];
+    }
+    return null;
+  }
+
   var enVoices = cachedVoices.filter(function(v) {
     return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
   });
   var pool = enVoices.length ? enVoices : cachedVoices;
-  if (!pool.length) return null;
   var femaleHints = ['samantha', 'victoria', 'karen', 'moira', 'fiona', 'aria', 'jenny', 'zira', 'sfg', 'tpf', 'gba', 'gbc', 'female'];
   for (var i = 0; i < femaleHints.length; i++) {
     var hit = pool.find(function(v) {
@@ -347,12 +362,12 @@ function playVoice() {
   speakTimer = setTimeout(function() {
     var text = state.to + '. ' + state.msg + '. ' + state.from;
     var utter = new SpeechSynthesisUtterance(text);
-    var chosen = pickFemaleVoice();
+    var chosen = pickVoiceForText(text);
     if (chosen) {
       utter.voice = chosen;
-      utter.lang = chosen.lang || 'en-US';
+      utter.lang = chosen.lang;
     } else {
-      utter.lang = 'en-US';
+      utter.lang = hasChinese(text) ? 'zh-TW' : 'en-US';
     }
     utter.volume = 1.0;
     utter.rate = 0.94;
