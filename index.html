@@ -24,14 +24,14 @@
   .dark-bg{background:#0c2b38;color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center}
   video.intro-vid{width:100%;aspect-ratio:9 / 16;max-height:76vh;border-radius:14px;background:#000;object-fit:cover}
   .letter-bg{
-    background:#8ecae6 url('把這裡換成你的_BASE64_字串') center/cover no-repeat;
+    background:#8ecae6 url('letter-bg.jpg') center/cover no-repeat;
     flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:42px 18px 18px;gap:8px
   }
   .paper{
-    background:rgba(255,255,255,.84);
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
-    border:1.5px solid rgba(255,255,255,.95);
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    border:1.5px solid rgba(255,255,255,.92);
     border-radius:18px;
     padding:16px;
     text-align:left;
@@ -115,8 +115,8 @@
 <audio id="bgm-inst" src="instrumental.mp3" loop preload="auto"></audio>
 
 <script>
-var BASE_INST_VOL = 0.20;
-var DUCK_INST_VOL = 0.06;
+var BASE_INST_VOL = 0.85;
+var DUCK_INST_VOL = 0.55;
 var state = { to: '', msg: '', from: '', font: 'f-script', voice: 'none' };
 var cachedVoices = [];
 var speakTimer = null;
@@ -179,6 +179,12 @@ function toEdit() { stopAllMedia(); show('v-edit'); }
 function toEnv() {
   warmUpSpeech();
   stopAllMedia();
+  if (introVid) {
+    try { introVid.load(); } catch (e) {}
+  }
+  if (instAudio) {
+    try { instAudio.load(); } catch (e) {}
+  }
   state.to = document.getElementById('i-to').value.trim() || 'Dear Friend';
   state.msg = document.getElementById('i-msg').value.trim() || 'Merry Christmas!';
   state.from = document.getElementById('i-from').value.trim() || 'Best Wishes';
@@ -253,6 +259,7 @@ function playVoice() {
     } else {
       utter.lang = 'en-US';
     }
+    utter.volume = 1.0;
     utter.rate = 0.94;
     utter.pitch = 1.04;
     utter.onstart = function() { if (instAudio) instAudio.volume = DUCK_INST_VOL; };
@@ -270,4 +277,4 @@ function stopVoice() {
 }
 </script>
 </body>
-  </html>
+</html>
